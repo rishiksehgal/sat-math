@@ -74,3 +74,6 @@ node test/test_store.js
 
 Live at https://rishiksehgal.github.io/sat-math/. Every push to `main` updates it
 within a minute or two.
+
+Before every push, run `node test/stamp.js`. It marks the css and js links with a new
+version so returning visitors don't get old and new files mixed together.
