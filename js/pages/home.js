@@ -66,13 +66,13 @@
     $('history').innerHTML = '<table class="hist"><thead><tr><th>Test</th><th class="opt">Date</th><th class="opt">Correct</th><th>Score</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + rows.map(function (s, k) {
       var prev = rows[k + 1], diff = prev ? s.score - prev.score : 0;
       return '<tr><td><b>' + esc(s.name) + '</b><span class="sub">' + (s.route ? (s.route === 'm2hard' ? 'Harder Module 2' : 'Easier Module 2') : s.sample ? 'Sample' : 'Added by you') + '</span></td><td class="opt">' + UI.fmtDay(s.date) + '</td><td class="opt num">' + (s.raw !== undefined ? s.raw + ' of 44' : 'Not recorded') + '</td><td class="score">' + s.score + (prev ? '<span class="sub">' + (diff > 0 ? '+' + diff : diff < 0 ? '\u2212' + -diff : 'No change') + '</span>' : '') + '</td><td>' +
-        (s.answers ? '<a class="btn" href="session.html?review=' + encodeURIComponent(s.id) + '">Review</a>' : s.sample ? '' : '<button class="btn" data-del="' + esc(s.id) + '" aria-label="Remove ' + esc(s.name) + '">Remove</button>') + '</td></tr>';
+        (Tests.reviewable(s) ? '<a class="btn" href="session.html?review=' + encodeURIComponent(s.id) + '">Review</a>' : s.sample ? '' : '<button class="btn" data-del="' + esc(s.id) + '" aria-label="Remove ' + esc(s.name) + '">Remove</button>') + '</td></tr>';
     }).join('') + '</tbody></table><p class="note">' + (sample ? 'These are sample scores. They disappear when you finish a practice test or add a score. ' : '') + 'Scores from this site are estimates, since the real scoring formula is not public.</p>';
   }
 
   function next() {
     var d = Store.get(), out = [], act = d.active;
-    if (act) out.push(['session.html?resume=1', act.kind === 'test' ? 'Resume Practice Test ' + act.test : 'Resume question set', act.kind === 'test' ? 'Module ' + act.module + ', ' + UI.clock(act.left) + ' left' : 'Question ' + (act.idx + 1) + ' of ' + act.ids.length]);
+    if (act) out.push(['session.html?resume=1', act.kind === 'test' ? 'Resume Practice Test ' + act.test : 'Resume question set', act.kind === 'test' ? 'Module ' + act.module + ', ' + UI.clock(act.left) + ' left' : 'Question ' + (act.idx + 1) + (act.endless ? '' : ' of ' + act.ids.length)]);
     var taken = {}; d.scores.forEach(function (s) { if (s.test) taken[s.test] = 1; });
     for (var t = 1; t <= Tests.COUNT; t++) if (!taken[t] && !(act && act.kind === 'test' && act.test === t)) { out.push(['session.html?test=' + t, 'Take Practice Test ' + t, '44 questions, 70 minutes']); break; }
     /* Weakest skills need at least 4 answers before they are called weak. */

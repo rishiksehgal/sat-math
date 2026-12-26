@@ -6,8 +6,8 @@ No account and no server: scores and answers are saved in the browser only.
 | Page | What it does |
 | --- | --- |
 | `index.html` | Home: past practice scores, goal score, next SAT day, what to work on next |
-| `tests.html` | 4 full practice tests: 2 modules, 22 questions and 35 minutes each. Module 2 adapts to Module 1 |
-| `bank.html` | 645 questions, never listed: pick a difficulty and domain (or skill, progress, answer type) and start a shuffled set |
+| `tests.html` | 4 full practice tests: 2 modules, 22 questions and 35 minutes each. Module 2 adapts to Module 1. No two tests share a question type |
+| `bank.html` | 645 questions, never listed: pick a difficulty and domain (or skill, progress, answer type) and start a shuffled set, continuous by default |
 | `session.html` | The question screen for tests and bank sets: Desmos split screen, solutions, time spent on each question (bottom right) and, in tests, time left (top) |
 | `diagnostic.html` | The original 20-question adaptive diagnostic |
 
@@ -28,6 +28,7 @@ js/bank/             question bank and practice tests
   core.js              skills, difficulty split, how questions are built and checked
   algebra.js advanced.js data.js geometry.js    the questions
   figures.js           graphs, tables and diagrams
+  tests-extra.js       89 more question types, used only by the practice tests
   tests.js             builds the 4 practice tests and scores them
 js/pages/            one script per page
 test/                checks (need Node)

@@ -6,7 +6,7 @@
 global.window = global;
 const dir = __dirname + '/../js/';
 const katex = require(dir + '../vendor/katex/katex.min.js');
-['core', 'figures', 'algebra', 'advanced', 'data', 'geometry'].forEach(f => require(dir + 'bank/' + f + '.js'));
+['core', 'figures', 'algebra', 'advanced', 'data', 'geometry', 'tests-extra'].forEach(f => require(dir + 'bank/' + f + '.js'));
 const [I, N] = process.argv.length > 3 ? process.argv.slice(2).map(Number) : [0, 1];
 const fails = {}, note = (k, w, q) => { const s = k + ': ' + w; (fails[s] = fails[s] || []).push(q); };
 let built = 0;

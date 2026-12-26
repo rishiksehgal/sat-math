@@ -161,7 +161,7 @@
     bank = [];
     Object.keys(SKILLS).forEach(function (s) {
       [1, 2, 3].forEach(function (lv) {
-        var arcs = archetypes.filter(function (a) { return a.skill === s && a.level === lv; });
+        var arcs = archetypes.filter(function (a) { return a.skill === s && a.level === lv && !a.test; });
         if (!arcs.length) return;
         var mixed = arcs.some(function (a) { return build(a, 1).type === 'mc'; });
         var want = Math.max(4, Math.round(SKILLS[s].n[lv - 1] * 0.3)), seen = {}, got = 0;
@@ -173,8 +173,14 @@
         });
       });
     });
-    bank.forEach(function (q, i) { q.no = i + 1; });
     return bank;
+  }
+  /* New versions of the given question types, for practice that keeps going after the
+     bank runs out. Uses versions 40-99, which neither the bank nor the tests use. */
+  function fresh(keys, type, v) {
+    var seen = {}; all().forEach(function (q) { seen[q.q + q.fig] = 1; });
+    return archetypes.filter(function (a) { return keys.indexOf(a.key) >= 0; }).map(function (a) { return build(a, v); })
+      .filter(function (q) { return (!type || q.type === type) && !seen[q.q + q.fig]; }).map(function (q) { return q.id; });
   }
   function get(id) {
     if (byId[id]) return byId[id];
@@ -183,7 +189,7 @@
   }
 
   root.Bank = {
-    DOMAINS: DOMAINS, SKILLS: SKILLS, LEVELS: LEVELS, archetypes: archetypes, add: add, build: build, all: all, get: get,
+    DOMAINS: DOMAINS, SKILLS: SKILLS, LEVELS: LEVELS, archetypes: archetypes, add: add, build: build, all: all, get: get, fresh: fresh,
     correct: correct, parse: parse, answerText: answerText, Rng: Rng, hash: hash,
     h: { gcd: gcd, frac: frac, val: val, num: num, usd: usd, cm: cm, sum: sum, lin: lin, quad: quad, off: off, rad: rad, root2: root2, sys: sys, par: par }
   };

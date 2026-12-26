@@ -28,7 +28,7 @@
     var act = Store.get().active;
     if (P.get('review')) {
       var s = Store.get().scores.find(function (x) { return x.id === P.get('review'); });
-      if (!s || !s.answers) return lost();
+      if (!s || !Tests.reviewable(s)) return lost();
       mode = 'review'; S = { idx: 0, answers: s.answers, times: s.times || {}, rec: s }; qs = Tests.get(s.test).m1.concat(Tests.get(s.test)[s.route]); view = 'done'; return draw();
     }
     var t = +P.get('test');
@@ -40,7 +40,7 @@
     return act ? resume(act) : lost();
   }
   function fresh(t) {
-    S = { kind: 'test', test: t, module: 1, route: null, left: SITE.moduleMinutes * 60, idx: 0, answers: {}, times: {}, marks: {} };
+    S = { kind: 'test', set: Tests.SET, test: t, module: 1, route: null, left: SITE.moduleMinutes * 60, idx: 0, answers: {}, times: {}, marks: {} };
     mode = 'test'; qs = testQs(t, 1); view = 'intro'; save();
     try { history.replaceState(null, '', 'session.html?resume=1'); } catch (e) {}
     draw();
@@ -50,6 +50,17 @@
     if (mode === 'test') { qs = testQs(a.test, a.module, a.route); view = a.onBreak ? 'break' : a.started ? 'q' : 'intro'; }
     else { Bank.all(); qs = a.ids.map(Bank.get).filter(Boolean); if (!qs.length) return lost(); S.idx = Math.min(S.idx, qs.length - 1); }
     draw();
+  }
+  /* Continuous practice: S.ids holds the questions seen so far and S.queue the ones to
+     come. When the queue runs out, it is refilled with new versions of the same types. */
+  function endless() { return mode === 'bank' && S.endless && !S.finished; }
+  function more() {
+    while (!S.queue.length && S.v < 100) {
+      S.queue = Bank.fresh(S.keys, S.type, S.v++);
+      for (var i = S.queue.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = S.queue[i]; S.queue[i] = S.queue[j]; S.queue[j] = t; }
+    }
+    if (!S.queue.length) return false;
+    var id = S.queue.shift(); S.ids.push(id); qs.push(Bank.get(id)); return true;
   }
   function lost() { mode = ''; view = 'lost'; draw(); }
 
@@ -147,7 +158,7 @@
     }
     if (view === 'done' && mode === 'bank') {
       var n = qs.filter(function (x) { return S.checked[x.id]; }).length, k = rightCount(qs.filter(function (x) { return S.checked[x.id]; }), S.answers), tot = qs.reduce(function (t, x) { return t + (S.checked[x.id] ? S.times[x.id] || 0 : 0); }, 0);
-      page('<h1>Set complete</h1><div class="result"><span class="big">' + k + '/' + n + '</span><p>' + (n ? 'correct, at ' + clock(tot / n) + ' per question. The real test gives you about 1:35 each.' : 'No answers checked in this set.') + '</p></div>' +
+      page('<h1>' + (S.endless ? 'Practice results' : 'Set complete') + '</h1><div class="result"><span class="big">' + k + '/' + n + '</span><p>' + (n ? 'correct, at ' + clock(tot / n) + ' per question. The real test gives you about 1:35 each.' : 'No answers checked in this set.') + '</p></div>' +
         '<h2>Go back over the set</h2>' + cells() + key() + '<div class="act"><a class="btn primary" href="bank.html' + esc(S.back || '') + '">Back to question bank</a><a class="btn" href="index.html">Home</a></div>');
     }
   }
@@ -159,16 +170,16 @@
     if (isQ) question(); else screens();
     if (!isQ && Calculator.isOpen()) Calculator.setOpen(false);
     $('s-title').textContent = mode === 'test' ? 'Practice Test ' + S.test : mode === 'review' ? S.rec.name : mode === 'bank' ? 'Question bank' : SITE.name;
-    $('s-sub').textContent = mode === 'test' ? 'Math, Module ' + S.module + ' of 2' : mode === 'review' ? 'Review' : mode === 'bank' ? qs.length + (qs.length === 1 ? ' question' : ' questions') : '';
+    $('s-sub').textContent = mode === 'test' ? 'Math, Module ' + S.module + ' of 2' : mode === 'review' ? 'Review' : mode === 'bank' ? S.endless ? 'Continuous practice' : qs.length + (qs.length === 1 ? ' question' : ' questions') : '';
     $('foot').hidden = !isQ && view !== 'check';
     document.body.style.setProperty('--calc-bottom', $('foot').hidden ? '0px' : '64px');
     document.querySelector('.bar [data-calc-toggle]').hidden = $('ref-open').hidden = !isQ;
     if (S) {
-      $('nav-open').innerHTML = isQ ? '<span class="q-word">Question </span>' + (S.idx + 1) + ' of ' + qs.length : 'All questions';
-      $('foot-left').textContent = isQ && mode === 'bank' ? 'Question #' + x.no : isQ && mode === 'review' ? 'Module ' + (S.idx < 22 ? 1 : 2) : '';
+      $('nav-open').innerHTML = !isQ ? 'All questions' : endless() ? 'Question ' + (S.idx + 1) : '<span class="q-word">Question </span>' + (S.idx + 1) + ' of ' + qs.length;
+      $('foot-left').textContent = isQ && mode === 'review' ? 'Module ' + (S.idx < 22 ? 1 : 2) : '';
       $('back').disabled = isQ && S.idx === 0 && mode !== 'review';
       $('next').hidden = view === 'check';
-      var end = S.idx === qs.length - 1;
+      var end = S.idx === qs.length - 1 && !endless();
       $('next').textContent = !end ? 'Next' : mode === 'test' ? 'Check work' : mode === 'bank' ? 'Finish' : 'Summary';
       $('calc-q-counter').textContent = isQ ? 'Question ' + (S.idx + 1) : ''; $('calc-question').innerHTML = isQ ? tex(x.q) : '';
     }
@@ -176,7 +187,7 @@
   }
   function go(i) { view = 'q'; S.idx = i; if (mode === 'test') S.started = true; save(); draw(); stage.focus({ preventScroll: true }); }
   function next() {
-    if (S.idx < qs.length - 1) return go(S.idx + 1);
+    if (S.idx < qs.length - 1 || endless() && more()) return go(S.idx + 1);
     if (mode === 'test') { view = 'check'; draw(); } else if (mode === 'review') { view = 'done'; draw(); }
     else { var left = qs.filter(function (x) { return !S.checked[x.id]; }).length; if (left) ask('Finish this set?', left + (left === 1 ? ' question has' : ' questions have') + ' not been checked.', 'Finish', 'Keep working', function (ok) { if (ok) finishBank(); }); else finishBank(); }
   }
@@ -189,7 +200,7 @@
       qs = testQs(S.test, 2, S.route); view = 'break'; save(); draw();
       if (timeUp) stage.querySelector('h1').textContent = 'Time is up for Module 1';
     } else {
-      var m2 = rightCount(qs, S.answers), rec = Store.addScore({ name: 'Practice Test ' + S.test, test: S.test, date: UI.iso(new Date()), route: S.route, m1: S.m1, m2: m2, raw: S.m1 + m2, score: Tests.score(S.m1 + m2, S.route), answers: S.answers, times: S.times });
+      var m2 = rightCount(qs, S.answers), rec = Store.addScore({ name: 'Practice Test ' + S.test, test: S.test, set: S.set, date: UI.iso(new Date()), route: S.route, m1: S.m1, m2: m2, raw: S.m1 + m2, score: Tests.score(S.m1 + m2, S.route), answers: S.answers, times: S.times });
       view = 'done'; Store.set({ active: null }); location.replace('session.html?review=' + rec.id);
     }
   }
@@ -233,7 +244,15 @@
   $('clock-hide').onclick = function () { hideClock = !hideClock; paint(); };
   $('clock-pause').onclick = function () { paused = true; Calculator.setOpen(false); $('paused').hidden = false; $('resume').focus(); };
   $('resume').onclick = function () { paused = false; $('paused').hidden = true; last = performance.now(); };
-  $('exit').onclick = function () { if (view !== 'done') save(); location.href = mode === 'bank' ? 'bank.html' + (S.back || '') : mode === 'review' ? 'index.html' : 'tests.html'; };
+  $('exit').onclick = function () {
+    /* Leaving continuous practice shows how it went, unless nothing was checked. */
+    if (view === 'q' && endless() && qs.some(function (x) { return S.checked[x.id]; })) {
+      while (qs.length > 1 && !S.checked[qs[qs.length - 1].id] && !has(qs[qs.length - 1])) { qs.pop(); S.ids.pop(); }
+      S.idx = Math.min(S.idx, qs.length - 1); return finishBank();
+    }
+    if (view !== 'done') save();
+    location.href = mode === 'bank' ? 'bank.html' + (S.back || '') : mode === 'review' ? 'index.html' : 'tests.html';
+  };
   $('ref-open').onclick = function () { $('dlg-ref').showModal(); };
   document.addEventListener('keydown', function (e) {
     if (view !== 'q' || paused || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest('#calc-panel,#split-divider')) return;

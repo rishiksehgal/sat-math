@@ -4,9 +4,14 @@
    bank.html?skill=circ,trig&level=3&type=spr&status=wrong */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, all = Bank.all(), GROUPS = ['skill', 'level', 'type', 'status'];
+  var $ = function (id) { return document.getElementById(id); }, all = Bank.all().concat(extras()), GROUPS = ['skill', 'level', 'type', 'status'];
   var STATUS = [['new', 'Not answered'], ['wrong', 'Missed'], ['right', 'Correct'], ['marked', 'Marked for review']], TYPES = [['mc', 'Multiple choice'], ['spr', 'Typed answer']];
   var P = new URLSearchParams(location.search), F = {}; GROUPS.forEach(function (k) { F[k] = set(k); });
+  /* Questions met in continuous practice after the bank ran out, so misses can be redone. */
+  function extras() {
+    var d = Store.get(), known = {}; Bank.all().forEach(function (q) { known[q.id] = 1; });
+    return Object.keys(Object.assign({}, d.answers, d.marked)).filter(function (id) { return !known[id]; }).map(Bank.get).filter(Boolean);
+  }
   /* Values that are not real options are ignored, so an old or mistyped link still finds questions. */
   function set(k) {
     var known = { skill: Object.keys(Bank.SKILLS), level: ['1', '2', '3'], type: ['mc', 'spr'], status: ['new', 'wrong', 'right', 'marked'] }[k];
@@ -71,9 +76,12 @@
   $('clear').onclick = function () { GROUPS.forEach(function (k) { F[k].clear(); }); draw(); };
 
   function start() {
-    var ids = matches().map(function (q) { return q.id; }), n = +$('set-size').value;
+    var list = matches(), ids = list.map(function (q) { return q.id; }), n = +$('set-size').value;
     for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
-    Store.set({ bankPrefs: { size: $('set-size').value }, active: { kind: 'bank', ids: n ? ids.slice(0, n) : ids, idx: 0, answers: {}, checked: {}, times: {}, back: location.search } });
+    var set = { kind: 'bank', ids: n ? ids.slice(0, n) : ids.slice(0, 1), idx: 0, answers: {}, checked: {}, times: {}, back: location.search };
+    /* 0 means Continuous: see more() in session.js. */
+    if (!n) Object.assign(set, { endless: true, queue: ids.slice(1), keys: Array.from(new Set(list.map(function (q) { return q.key; }))), type: F.type.size === 1 ? Array.from(F.type)[0] : '', v: 40 });
+    Store.set({ bankSize: n, active: set });
     location.href = 'session.html?resume=1';
   }
   $('go').onclick = function () {
@@ -81,7 +89,7 @@
     if (act && act.kind === 'test') UI.ask('Leave your practice test?', 'Practice Test ' + act.test + ' is still in progress. Starting a question set will discard it.', 'Discard test and start', 'Keep my test', start);
     else start();
   };
-  var pr = Store.get().bankPrefs; if (pr) $('set-size').value = pr.size;
+  $('set-size').value = Store.get().bankSize || 0;
   window.addEventListener('pageshow', function (e) { if (e.persisted) draw(); });
   build(); draw();
 })();
