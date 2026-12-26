@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diagnostic | SAT Math</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/calculator.css">
+<link rel="stylesheet" href="css/diagnostic.css">
+</head>
+<body data-page="diagnostic">
+<header class="site-head"></header>
+<main class="wrap">
+
+  <!-- ================= START ================= -->
+  <section id="screen-start">
+    <div class="hero">
+     <div class="hero-main">
+      <p class="pill">Adaptive diagnostic · about 30 minutes</p>
+      <h1>20 SAT math questions. See what to practice first.</h1>
+      <p class="lede">Answer 20 questions, one at a time. It takes about 30 minutes.
+        At the end, you will see which topics need work and what to practice first.</p>
+      <div class="stats">
+        <div class="stat"><b>20</b><span>questions</span></div>
+        <div class="stat"><b>About 30</b><span>minutes</span></div>
+        <div class="stat"><b>4</b><span>topics</span></div>
+        <div class="stat"><b>No</b><span>account needed</span></div>
+      </div>
+      <div class="cta-row">
+        <button class="btn primary big" id="btn-start">Start the 20 questions</button>
+        <span class="cta-note">No account needed. Calculator built in.</span>
+      </div>
+      <p class="fineprint">All of these questions are new and were written for this practice test.
+        Your answers stay in this tab unless you choose to copy or download them at the end.<br>
+        SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this product.</p>
+     </div>
+     <div class="hero-side">
+      <h2>What&rsquo;s covered</h2>
+      <div class="domains">
+        <div class="domain-row"><b>Algebra</b><span>7 questions</span></div>
+        <div class="domain-row"><b>Advanced Math</b><span>7 questions</span></div>
+        <div class="domain-row"><b>Problem-solving and data</b><span>3 questions</span></div>
+        <div class="domain-row"><b>Geometry and trigonometry</b><span>3 questions</span></div>
+      </div>
+      <p class="side-note">The questions get harder or easier as you go, so each topic finds your level instead of just counting right answers.</p>
+     </div>
+    </div>
+    <div class="how-card">
+      <h2>How it works</h2>
+      <ul class="how">
+        <li><b>One question at a time.</b> You cannot go back, so pick your best answer and move on. If you are stuck, guess. Guessing is okay.</li>
+        <li><b>After each question, tap how you solved it:</b> Desmos, Algebra, Plug-in (you tried the answer choices), Pattern (you spotted a familiar setup), or Guessed.</li>
+        <li><b>The questions change as you go.</b> If you are doing well, they get harder. If you miss one, they get easier. This helps find your level in each topic.</li>
+        <li><b>Each question has a timer.</b> It also shows a suggested time. Going over is okay. It just shows where you may need to speed up.</li>
+        <li><b>You can use a calculator.</b> Tap the Calculator button and a large graphing calculator opens on this same page, next to the question. On a computer, drag the divider between the two sides to give either one more room; on a phone the question and timer stay at the top. Type your own equations, just like on test day. At the end, we will show what to type in Desmos for the fastest way to solve each question.</li>
+        <li><b>Need a break?</b> Tap Pause. The question will be hidden and the timer will stop.</li>
+        <li><b>At the end, see what to practice first.</b> You will see how you did in each topic, the kinds of mistakes you made, and the top 3 things to fix. We will not guess your SAT score from only 20 questions.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="screen-quiz" class="hidden">
+    <div class="quiz-grid">
+      <div class="card question-card">
+        <div class="qmeta">
+          <span id="q-counter">Question 1 of 20</span>
+          <span id="q-total-time">Total 0:00</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Diagnostic progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="progress-bar"><i id="progress-fill" style="width:0%"></i></div>
+        <div class="calc-toggle-row"><button class="btn" id="btn-calc" data-calc-toggle aria-expanded="false" aria-controls="calc-panel">Open calculator</button></div>
+        <p class="question" id="q-text"></p>
+        <div class="choices" id="q-choices" role="group" aria-label="Answer choices"></div>
+        <p class="hint-line">Keys <kbd>A</kbd>–<kbd>D</kbd> select · <kbd>Enter</kbd> moves on when answer + method are set</p>
+      </div>
+      <div class="side">
+        <div class="card timer-card">
+          <div>
+            <span class="timer-label">Time on this question</span>
+            <div class="timer" id="q-timer">0:00</div>
+            <div class="timer-sub" id="q-budget">Suggested budget 1:00</div>
+          </div>
+          <button class="btn" id="btn-pause">Pause</button>
+        </div>
+        <div class="card method-card">
+          <h2>How did you solve it?</h2>
+          <p>Tag the method you actually used. It shapes your diagnosis at the end.</p>
+          <div class="methods" id="q-methods" role="group" aria-label="Method used">
+            <button class="method" data-method="Desmos" aria-pressed="false">Desmos</button>
+            <button class="method" data-method="Algebra" aria-pressed="false">Algebra</button>
+            <button class="method" data-method="Plug-in" aria-pressed="false">Plug-in</button>
+            <button class="method" data-method="Pattern" aria-pressed="false">Pattern</button>
+            <button class="method wide" data-method="Guessed" aria-pressed="false">Guessed</button>
+          </div>
+          <div class="next-row">
+            <button class="btn primary" id="btn-next" disabled>Next question →</button>
+          </div>
+          <p class="hint-line" id="next-hint">Pick an answer and a method to continue.</p>
+        </div>
+        <div class="card calc-side-card">
+          <h2>Calculator</h2>
+          <p>Opens next to the question on this page. On a computer, drag the divider between the two sides to resize them. The timer keeps running while you graph, and what you type stays there when you close and reopen it.</p>
+          <button class="btn" id="btn-calc-side" data-calc-toggle aria-expanded="false" aria-controls="calc-panel">Open calculator</button>
+          <p style="margin-top:10px;font-size:.85rem">Prefer the real thing? <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open desmos.com in a new tab ↗</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="screen-results" class="hidden">
+    <div class="results-head">
+      <h1 id="results-title">Diagnostic complete</h1>
+      <p>Your diagnosis is below: what to fix first, why points leaked, and how far each domain climbed.
+        No skill or domain is labeled weak or strong on fewer than 4 questions, every inference shows its
+        basis, and there is no predicted SAT score — 20 questions cannot honestly produce one.</p>
+    </div>
+    <div class="summary-grid" id="summary-grid"></div>
+
+    <div class="section section-fix">
+      <h2 id="fix-heading">Fix these 3 first</h2>
+      <p class="sub">Ranked by estimated question-points lost in this diagnostic (one miss = one point;
+        correct-but-unstable answers count as fractions). These are points inside this 20-question
+        session, not a predicted SAT score change. Overlapping evidence is counted once, under the
+        highest-ranked fix that covers it.</p>
+      <div class="fix-list" id="fix-list"></div>
+    </div>
+
+    <div class="section section-mistake">
+      <h2>Mistake-type breakdown</h2>
+      <p class="sub">Each miss gets one primary category, inferred from the distractor chosen, your method
+        tag, and your time against the budget. The inference for every question is shown in its review
+        entry below, so you can disagree with it.</p>
+      <div id="diagnosis-breakdown"></div>
+      <p class="diag-meta" id="diagnosis-flags" style="margin-top:12px"></p>
+      <ul class="rules">
+        <li><b>Distractor first:</b> concept-gap distractors → concept gap; setup-error and swapped-variables → setup error; sign-error, forgot-step, and arithmetic-slip → slip; misread → misread.</li>
+        <li><b>Guessed:</b> over budget → time pressure; within budget with no approach → concept gap (low confidence — the tag says “no method”, not why).</li>
+        <li><b>Time pressure</b> also becomes primary when a slip-type distractor follows at least 1.75× the time budget.</li>
+        <li><b>Wrong strategy</b> becomes primary when the method used was neither the fastest nor the named alternative, the question ran over budget, and the distractor was not a concept gap. It is also flagged as a contributing factor on other misses and on correct answers that ran long.</li>
+      </ul>
+    </div>
+
+    <div class="section section-domain">
+      <h2>Results by domain</h2>
+      <p class="sub">Correct answers, sample size, tier reached, and average time per question.
+        Domains sampled fewer than 4 times are shown as counts only — no weak/strong label.</p>
+      <div id="domain-results"></div>
+    </div>
+
+    <div class="section section-method">
+      <h2>Method, tiers &amp; raw distractor names</h2>
+      <p class="sub">How each method performed, how you did at each difficulty tier, and the raw named
+        mistake behind each chosen distractor — the input the mistake-type breakdown above is built from.</p>
+      <div id="method-results"></div>
+      <div id="tier-results" style="margin-top:18px"></div>
+      <div id="mistake-results" style="margin-top:18px"></div>
+    </div>
+
+    <div class="section section-export">
+      <h2>Export this session</h2>
+      <p class="sub">JSON with every question, your answer, the distractor mistake, method, and time.
+        Nothing is stored anywhere else — export it if you want to keep or share the session.</p>
+      <div class="export-row">
+        <button class="btn primary" id="btn-copy-json">Copy JSON</button>
+        <button class="btn" id="btn-download-json">Download JSON</button>
+        <button class="btn" id="btn-restart">Take a new diagnostic</button>
+      </div>
+    </div>
+
+    <div class="section section-review">
+      <h2>Question-by-question review</h2>
+      <p class="sub">Correct answer, worked explanation, why a wrong choice was tempting, and the fastest strategy — with copyable Desmos expressions where they help.</p>
+      <div class="filter-row" role="group" aria-label="Review filter">
+        <button class="chip" id="filter-all" aria-pressed="true">All 20</button>
+        <button class="chip" id="filter-missed" aria-pressed="false">Missed only</button>
+      </div>
+      <div id="review-list"></div>
+    </div>
+
+    <p class="fineprint">SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this product.</p>
+  </section>
+</main>
+
+<div class="overlay hidden" id="pause-overlay" role="dialog" aria-label="Paused">
+  <div class="card">
+    <h2 style="margin-top:0">Paused</h2>
+    <p style="color:var(--muted)">The question is hidden and the timer is stopped. Resume when you are ready — the clock restarts with the question.</p>
+    <button class="btn primary big" id="btn-resume">Resume</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<footer class="site-foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/calculator.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/pages/diagnostic.js"></script>
+</body>
+</html>

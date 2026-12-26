@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAT Math practice</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body data-page="home">
+<header class="site-head"></header>
+<main>
+  <section class="hero band" aria-label="Your progress">
+    <div class="hero-side">
+      <h1 id="headline"></h1>
+      <p id="gap" class="gap"></p>
+      <div class="facts">
+        <div class="fact">
+          <span class="fact-label">Goal score</span>
+          <b id="goal"></b>
+          <button class="link" id="edit-goal">Change goal</button>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Next SAT day</span>
+          <b id="sat-day"></b>
+          <span id="sat-count"></span>
+          <button class="link" id="edit-date">Change date</button>
+        </div>
+      </div>
+    </div>
+    <figure class="graph">
+      <figcaption>Practice test scores <span id="sample-tag" hidden>Sample data until you finish a test</span></figcaption>
+      <div id="chart"></div>
+      <div id="tip" class="tip" hidden></div>
+    </figure>
+  </section>
+
+  <section class="band below">
+    <div>
+      <div class="sec-head"><h2>Past practice tests</h2><button class="btn" id="add-score">Add a score</button></div>
+      <div id="history"></div>
+    </div>
+    <aside>
+      <h2>Work on next</h2>
+      <div id="next"></div>
+    </aside>
+  </section>
+</main>
+<footer class="site-foot"></footer>
+
+<dialog id="dlg-goal" aria-labelledby="t-goal"><form method="dialog">
+  <h2 id="t-goal">Goal score</h2>
+  <label class="field" for="goal-in">Math score you want, 200 to 800<input type="number" id="goal-in" min="200" max="800" step="10" required></label>
+  <div class="row"><button class="btn primary" value="ok">Save goal</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+
+<dialog id="dlg-date" aria-labelledby="t-date"><form method="dialog">
+  <h2 id="t-date">Your SAT day</h2>
+  <label class="field" for="date-in">Test date<select id="date-in"></select></label>
+  <p class="muted" id="date-note" style="margin-bottom:16px"></p>
+  <div class="row"><button class="btn primary" value="ok">Save date</button><button class="btn" value="cancel">Cancel</button></div>
+</form></dialog>
+
+<dialog id="dlg-score" aria-labelledby="t-score"><form method="dialog">
+  <h2 id="t-score">Add a score</h2>
+  <p class="muted" style="margin-bottom:16px">For a test you took somewhere else, such as Bluebook.</p>
+  <label class="field" for="score-name">Test name<input type="text" id="score-name" maxlength="40" placeholder="Bluebook Practice 4" required></label>
+  <label class="field" for="score-in">Math score, 200 to 800<input type="number" id="score-in" min="200" max="800" step="10" required></label>
+  <label class="field" for="score-date">Date taken<input type="date" id="score-date" required></label>
+  <div class="row"><button class="btn primary" value="ok">Add score</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/bank/core.js"></script>
+<script src="js/bank/figures.js"></script>
+<script src="js/bank/algebra.js"></script>
+<script src="js/bank/advanced.js"></script>
+<script src="js/bank/data.js"></script>
+<script src="js/bank/geometry.js"></script>
+<script src="js/bank/tests.js"></script>
+<script src="js/pages/home.js"></script>
+</body>
+</html>

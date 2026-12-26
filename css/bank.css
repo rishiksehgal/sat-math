@@ -1,0 +1,61 @@
+/* Question bank: choose filters on the left, start from the yellow panel. */
+.bank{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px clamp(28px,4vw,56px);align-items:start;padding:clamp(28px,4vw,52px) var(--gutter);max-width:1240px}
+.bank-intro{color:var(--muted);font-size:1.08rem;margin-top:10px;max-width:56ch}
+.group{border:0;margin:34px 0 0;padding:0;min-width:0}
+.group legend{padding:0;font-size:1.3rem;font-weight:700;letter-spacing:-.018em}
+.group legend small{font-size:.95rem;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:10px}
+.opt{display:flex;align-items:center;gap:11px;cursor:pointer;line-height:1.35;min-height:36px}
+.opt span:nth-of-type(1){flex:1}
+.opt .n{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.opt.zero{opacity:.5}
+.opt b{font-weight:650}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.levels .opt,.domain{border:1.5px solid var(--line);border-radius:9px;background:var(--surface)}
+.levels .opt{padding:14px 16px}
+.levels .opt .pips{margin-right:9px}
+.levels .opt:hover,.domain:hover{border-color:var(--muted)}
+.levels .opt:has(:checked),.domain:has(>.opt :checked,>.opt :indeterminate){border-color:var(--ink);background:var(--accent-soft)}
+.domains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;align-items:start}
+.domain>.opt{padding:14px 16px 4px}
+.domain details{padding:0 16px 12px 45px}
+.domain summary,.extra summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.94rem;min-height:32px;padding:5px 0;width:max-content}
+.domain summary:hover,.extra summary:hover{color:var(--ink)}
+.skills{padding-top:4px;font-size:.95rem}
+.extra{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+.extra summary{font-size:1rem}
+.extra-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.extra .group{margin-top:12px}
+.extra .group legend{font-size:1.05rem;margin-bottom:4px}
+.start{position:sticky;top:28px;background:var(--field);color:var(--field-ink);border-radius:10px;padding:24px}
+.start .big{display:block;font-size:4.2rem;font-weight:820;line-height:.95;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.start p{font-size:1.05rem;margin-top:4px}
+.start label{display:grid;gap:4px;font-weight:600;margin:20px 0 12px}
+.start select{border-color:transparent;color:var(--ink);background:var(--field-panel)}
+.start .btn{width:100%}
+.start .link{margin-top:8px}
+input[type=checkbox]:indeterminate{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:indeterminate::before{content:"";width:9px;height:2px;background:var(--accent-ink)}
+/* Narrower: the panel becomes a bar that stays at the bottom of the screen. */
+@media (max-width:1060px){
+  .bank{grid-template-columns:minmax(0,1fr);padding-bottom:0}
+  .start{top:auto;bottom:0;z-index:5;margin:0 calc(-1*var(--gutter));border-radius:0;padding:12px var(--gutter);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+  .start>div{flex:1 1 130px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+  .start .big{font-size:1.7rem;letter-spacing:-.02em}
+  .start p{margin:0;font-size:1rem}
+  .start label{margin:0;display:flex;align-items:center;gap:8px}
+  .start .btn{width:auto}
+  .start .link{margin:0;order:-1;flex-basis:auto}
+  .levels .opt .pips{display:none}
+}
+@media (max-width:640px){
+  .levels,.domains,.extra-cols{grid-template-columns:minmax(0,1fr)}
+  .levels{gap:8px}
+  .levels .opt{padding:7px 14px}
+  .levels .opt .pips{display:inline-flex}
+  .group{margin-top:26px}
+  .start{display:grid;grid-template-columns:1fr auto;gap:8px 12px}
+  .start>div{grid-column:1}
+  .start .link{grid-column:2;grid-row:1}
+  .start label{font-size:0;gap:0}
+  .start select{font-size:1rem;width:100%}
+}
