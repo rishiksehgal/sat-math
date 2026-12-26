@@ -7,18 +7,17 @@ window.SITE = {
   desmosKey: '0cb8c2e743b74be5ac945559e1f137ff',
 
   /* SAT dates, from satsuite.collegeboard.org/sat/dates-deadlines (checked
-     Dec 25, 2026). `tentative` ones are listed there as anticipated. */
+     Dec 26, 2026). `tentative` ones are listed there as anticipated. */
   satDates: [
     { date: '2027-03-06', register: '2027-02-19', late: '2027-02-23' },
     { date: '2027-05-01', register: '2027-04-16', late: '2027-04-20' },
     { date: '2027-06-05', register: '2027-05-21', late: '2027-05-25' },
     { date: '2027-08-28', tentative: true },
     { date: '2027-09-18', tentative: true },
-    { date: '2027-10-02', tentative: true },
+    { date: '2027-10-09', tentative: true },
     { date: '2027-11-06', tentative: true },
     { date: '2027-12-04', tentative: true }
   ],
-  defaultGoal: 750,
 
   /* Real digital SAT Math timing: 2 modules, 22 questions and 35 minutes each. */
   moduleQuestions: 22,

@@ -1,11 +1,11 @@
 # SAT Math practice
 
 A free site for the SAT Math section (scored 200 to 800), built by Rishik Sehgal.
-No account and no server: scores and answers are saved in the browser only.
+No account and no server of our own: scores and answers are saved in the student's browser.
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | Home: past practice scores, goal score, next SAT day, what to work on next |
+| `index.html` | Home: the student's own scores, goal score, next SAT day, what to work on next |
 | `tests.html` | 4 full practice tests: 2 modules, 22 questions and 35 minutes each. Module 2 adapts to Module 1. No two tests share a question type |
 | `bank.html` | 645 questions, never listed: pick a difficulty and domain (or skill, progress, answer type) and start a shuffled set, continuous by default |
 | `session.html` | The question screen for tests and bank sets: Desmos split screen, solutions, time spent on each question (bottom right) and, in tests, time left (top) |
@@ -19,8 +19,10 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 ```
 css/                 base.css is shared; each page has its own file
-js/config.js         Desmos key, SAT dates, default goal, test timing  <- edit settings here
-js/store.js          what is saved in the browser
+js/config.js         Desmos key, SAT dates, test timing  <- edit settings here
+js/store.js          what is saved in the browser: a cookie for the profile and scores,
+                     localStorage for the same plus every answer
+js/setup.js          the questions a first-time visitor answers (SAT day, goal, past scores)
 js/ui.js             header, footer, math and date formatting
 js/calculator.js     Desmos split screen, with a built-in calculator if Desmos can't load
 js/templates.js      question engine for the diagnostic
@@ -65,6 +67,7 @@ vendor/              KaTeX and fonts, so the site needs no CDN
 node test/test_bank.js
 node test/test_tests.js
 node test/test_templates.js
+node test/test_store.js
 ```
 
 ## Hosting (GitHub Pages)

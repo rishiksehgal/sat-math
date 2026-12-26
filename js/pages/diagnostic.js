@@ -272,6 +272,7 @@
     clearInterval(timerId);
     session.finishedAt = new Date().toISOString();
     session.diagnosis = buildDiagnosis(session.answers);
+    Store.set({ diag: { date: UI.iso(new Date()), correct: session.answers.filter(function(x){ return x.correct; }).length, total: session.answers.length } });
     renderResults();
     show('screen-results');
   }

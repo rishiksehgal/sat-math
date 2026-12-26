@@ -35,3 +35,6 @@
 .next:hover b{text-decoration:underline;text-underline-offset:3px}
 @media (max-width:1080px){.hero,.below{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}#chart{min-height:260px}}
 @media (max-width:560px){.hist .opt{display:none}}
+.hero h1.none{font-size:clamp(2.6rem,5vw,3.8rem);line-height:1;letter-spacing:-.035em}
+.chart-empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:80%;padding:8px 14px;background:var(--field-panel);pointer-events:none;color:var(--muted);font-weight:600;text-align:center}
+.empty{padding:22px 0;border-top:1.5px solid var(--ink);color:var(--muted)}

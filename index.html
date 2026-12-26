@@ -31,8 +31,9 @@
       </div>
     </div>
     <figure class="graph">
-      <figcaption>Practice test scores <span id="sample-tag" hidden>Sample data until you finish a test</span></figcaption>
+      <figcaption>Practice test scores</figcaption>
       <div id="chart"></div>
+      <p id="chart-empty" class="chart-empty" hidden>Your scores will appear here.</p>
       <div id="tip" class="tip" hidden></div>
     </figure>
   </section>
@@ -59,7 +60,7 @@
 <dialog id="dlg-date" aria-labelledby="t-date"><form method="dialog">
   <h2 id="t-date">Your SAT day</h2>
   <label class="field" for="date-in">Test date<select id="date-in"></select></label>
-  <p class="muted" id="date-note" style="margin-bottom:16px"></p>
+  <p class="muted" id="date-note" style="margin-bottom:16px" aria-live="polite"></p>
   <div class="row"><button class="btn primary" value="ok">Save date</button><button class="btn" value="cancel">Cancel</button></div>
 </form></dialog>
 
@@ -84,5 +85,6 @@
 <script src="js/bank/tests-extra.js"></script>
 <script src="js/bank/tests.js"></script>
 <script src="js/pages/home.js"></script>
+<script src="js/setup.js"></script>
 </body>
 </html>

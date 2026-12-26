@@ -29,8 +29,20 @@
     if (head) head.innerHTML = '<a class="brand" href="index.html">' + LOGO + SITE.name + '</a><nav class="site-nav" aria-label="Main">' +
       [['home', 'index.html', 'Home'], ['tests', 'tests.html', 'Practice tests'], ['bank', 'bank.html', 'Question bank'], ['diagnostic', 'diagnostic.html', 'Diagnostic']]
         .map(function (l) { return '<a href="' + l[1] + '"' + (l[0] === here ? ' aria-current="page"' : '') + '>' + l[2] + '</a>'; }).join('') + '</nav>';
-    if (foot) foot.innerHTML = '<p>All questions are original. Your scores and answers are saved only in this browser.</p>' +
+    if (foot) foot.innerHTML = '<p>All questions are original. Your scores and answers are saved in this browser, using a cookie and local storage.</p>' +
       '<p>SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this product.</p>';
+  }
+  /* The SAT days still to come, for a <select>. `picked` may be '' (not picked yet). */
+  function satDays() { var t = iso(new Date()); return SITE.satDates.filter(function (d) { return d.date >= t; }); }
+  function satOptions(picked, ask) {
+    var up = satDays(), opt = function (v, text) { return '<option value="' + v + '"' + (v === picked ? ' selected' : '') + '>' + text + '</option>'; };
+    var group = function (label, list) { return list.length ? '<optgroup label="' + label + '">' + list.map(function (d) { return opt(d.date, fmtDay(d.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })); }).join('') + '</optgroup>' : ''; };
+    return (ask ? '<option value="">Choose a date</option>' : '') + group('Confirmed dates', up.filter(function (d) { return !d.tentative; })) + group('Expected dates', up.filter(function (d) { return d.tentative; })) +
+      '<option value="none"' + (picked === '' && !ask ? ' selected' : '') + '>I have not picked a date yet</option>';
+  }
+  function satNote(v) {
+    var d = SITE.satDates.find(function (x) { return x.date === v; }), t = iso(new Date());
+    return !d ? '' : !d.register ? 'The College Board has not confirmed this date yet, so it could change.' : d.register >= t ? 'Register by ' + fmtDay(d.register) + '. Late registration ends ' + fmtDay(d.late) + '.' : d.late >= t ? 'Late registration ends ' + fmtDay(d.late) + '.' : 'Registration for this date is closed.';
   }
   /* A yes/no question in the page itself (some embedded browsers block confirm()). */
   function ask(title, text, ok, no, yes) {
@@ -40,6 +52,6 @@
     d.onclose = function () { d.remove(); if (d.returnValue === 'ok') yes(); };
     document.body.appendChild(d); d.showModal();
   }
-  window.UI = { ask: ask, esc: esc, tex: tex, day: day, iso: iso, fmtDay: fmtDay, daysUntil: daysUntil, clock: clock, pips: pips };
+  window.UI = { satDays: satDays, satOptions: satOptions, satNote: satNote, ask: ask, esc: esc, tex: tex, day: day, iso: iso, fmtDay: fmtDay, daysUntil: daysUntil, clock: clock, pips: pips };
   chrome();
 })();

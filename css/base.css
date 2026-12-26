@@ -79,6 +79,22 @@ dialog h2{margin-bottom:14px}
 .field{display:grid;gap:6px;margin-bottom:16px;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
+/* first-visit questions (js/setup.js) */
+.help{color:var(--muted);font-weight:400;font-size:.9rem}
+.help:empty{display:none}
+.setup{width:min(560px,calc(100vw - 32px));padding:clamp(20px,4vw,32px)}
+.setup form{display:grid;gap:18px}
+.setup .field,.setup h2{margin:0}
+.setup h2+p{margin-top:-10px}
+.setup fieldset{border:0;margin:0;padding:0;min-width:0}
+.setup legend{font-weight:600;padding:0}
+.pick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.su-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr);gap:4px 12px;padding:10px 0 14px}
+.su-row input{width:100%}
+.su-row .link{grid-column:1/-1;justify-self:start}
+.su-row+.su-row{border-top:1px solid var(--line)}
+@media (max-width:560px){.su-row{grid-template-columns:1fr 1fr}.su-row .field:first-child{grid-column:1/-1}}
+
 /* math + figures, wherever a question is drawn */
 .katex{font-size:1.08em}
 .katex-display{margin:.9em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}

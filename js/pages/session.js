@@ -151,8 +151,8 @@
     if (view === 'break') page('<h1>Module 1 is done</h1><p>Module 2 has been chosen based on your answers. It also has ' + SITE.moduleQuestions + ' questions and ' + SITE.moduleMinutes + ' minutes. The clock starts when you do.</p><button class="btn primary big" data-do="m2">Start Module 2</button>');
     if (view === 'lost') page('<h1>Nothing to practice yet</h1><p>Pick a practice test or build a set from the question bank.</p><div class="row"><a class="btn primary" href="tests.html">Practice tests</a><a class="btn" href="bank.html">Question bank</a></div>');
     if (view === 'done' && mode === 'review') {
-      var r = S.rec, goal = Store.get().goal || SITE.defaultGoal;
-      page('<h1>' + esc(r.name) + '</h1><div class="result"><span class="big">' + r.score + '</span><p>Estimated score out of 800. ' + (r.score >= goal ? 'You reached your goal of ' + goal + '.' : goal - r.score + ' points below your goal of ' + goal + '.') + '</p></div><p class="muted">The real scoring formula is not public, so treat this as an estimate.</p>' +
+      var r = S.rec, goal = Store.get().goal;
+      page('<h1>' + esc(r.name) + '</h1><div class="result"><span class="big">' + r.score + '</span><p>Estimated score out of 800. ' + (!goal ? '' : r.score >= goal ? 'You reached your goal of ' + goal + '.' : goal - r.score + ' points below your goal of ' + goal + '.') + '</p></div><p class="muted">The real scoring formula is not public, so treat this as an estimate.</p>' +
         '<h2>' + r.raw + ' of 44 correct</h2><div class="bars"><div><b>Module 1</b><span class="track"><i style="width:' + r.m1 / 22 * 100 + '%"></i></span><span class="v">' + r.m1 + ' of 22</span></div><div><b>Module 2, ' + (r.route === 'm2hard' ? 'harder' : 'easier') + '</b><span class="track"><i style="width:' + r.m2 / 22 * 100 + '%"></i></span><span class="v">' + r.m2 + ' of 22</span></div></div>' +
         '<h2>By topic</h2>' + byDomain() + '<h2>Review every question</h2>' + cells() + key() + '<div class="act"><a class="btn primary" href="index.html">Go to home</a><a class="btn" href="tests.html">All practice tests</a></div>');
     }
@@ -265,6 +265,7 @@
   });
 
   $('ref-body').innerHTML = '<div class="ref">' + [['Circle', 'A = \\pi r^2'], ['Circumference', 'C = 2\\pi r'], ['Rectangle', 'A = \\ell w'], ['Triangle', 'A = \\tfrac12 bh'], ['Pythagorean theorem', 'c^2 = a^2 + b^2'], ['30-60-90 triangle', 'x,\\; x\\sqrt3,\\; 2x'], ['45-45-90 triangle', 's,\\; s,\\; s\\sqrt2'], ['Rectangular prism', 'V = \\ell w h'], ['Cylinder', 'V = \\pi r^2 h'], ['Sphere', 'V = \\tfrac43 \\pi r^3'], ['Cone', 'V = \\tfrac13 \\pi r^2 h'], ['Pyramid', 'V = \\tfrac13 \\ell w h']].map(function (r) { return '<div><b>' + r[0] + '</b>' + tex('$' + r[1] + '$') + '</div>'; }).join('') + '</div><ul class="ref-note"><li>A circle has 360 degrees, or ' + tex('$2\\pi$') + ' radians.</li><li>The angles of a triangle add to 180 degrees.</li></ul>';
+  window.addEventListener('profile', function () { if (mode === 'review') draw(); });
   begin();
   if (view !== 'lost') setTimeout(Calculator.preload, 800);
 })();
