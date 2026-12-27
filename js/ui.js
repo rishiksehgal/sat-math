@@ -29,8 +29,7 @@
     if (head) head.innerHTML = '<a class="brand" href="index.html">' + LOGO + SITE.name + '</a><nav class="site-nav" aria-label="Main">' +
       [['home', 'index.html', 'Home'], ['tests', 'tests.html', 'Practice tests'], ['bank', 'bank.html', 'Question bank'], ['diagnostic', 'diagnostic.html', 'Diagnostic']]
         .map(function (l) { return '<a href="' + l[1] + '"' + (l[0] === here ? ' aria-current="page"' : '') + '>' + l[2] + '</a>'; }).join('') + '</nav>';
-    if (foot) foot.innerHTML = '<p>All questions are original. Your scores and answers are saved in this browser, using a cookie and local storage.</p>' +
-      '<p>SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this product.</p>';
+    if (foot) foot.innerHTML = '<p>SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this product.</p>';
   }
   /* The SAT days still to come, for a <select>. `picked` may be '' (not picked yet). */
   function satDays() { var t = iso(new Date()); return SITE.satDates.filter(function (d) { return d.date >= t; }); }

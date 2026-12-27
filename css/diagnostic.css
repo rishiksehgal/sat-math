@@ -98,7 +98,7 @@ h1,h2{letter-spacing:-.01em}
 .method.wide{grid-column:1/-1}
 .next-row{display:flex;gap:10px;margin-top:16px}
 .next-row .btn{flex:1;padding:13px 18px;font-size:1.02rem}
-.calc-side-card .btn{width:100%}
+.calc-side-card .btn{width:100%;margin-top:8px}
 .hint-line{color:var(--muted);font-size:.86rem;text-align:center;margin-top:12px}
 .question-card .hint-line{text-align:left}
 kbd{font-family:var(--mono);font-size:.78rem;border:1px solid var(--line);border-bottom-width:2px;
