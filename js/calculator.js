@@ -76,7 +76,7 @@
     function fail(){ if (!done) { done = true; desmosLoading = false; activateBuiltin(); } }
     var timer = setTimeout(fail, 10000);
     var script = document.createElement('script');
-    script.src = 'https://www.desmos.com/api/v1.11/calculator.js?apiKey=' + DESMOS_API_KEY;
+    script.src = 'https://www.desmos.com/api/v1.12/calculator.js?apiKey=' + DESMOS_API_KEY;
     script.onload = function(){
       if (done) return;
       try {
