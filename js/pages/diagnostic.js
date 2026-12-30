@@ -21,6 +21,7 @@
     'problem-solving-data':'Problem-Solving & Data',
     'geometry-trig':'Geometry & Trig'
   };
+  var BANK_IDS = {'algebra':'alg','advanced-math':'adv','problem-solving-data':'data','geometry-trig':'geo'};   // the same domains in js/bank/core.js
   var SKILL_NAMES = {
     'linear-equations':'Linear equations','systems-of-equations':'Systems of equations',
     'linear-functions':'Linear functions','quadratics':'Quadratics','exponentials':'Exponentials',
@@ -28,13 +29,13 @@
   };
   var STRATEGY_NAMES = {'desmos':'Desmos','algebra':'Algebra','plug-in':'Plug-in','pattern':'Pattern recognition','mental-math':'Mental math'};
   var MISTAKES = {
-    'sign-error':['Sign error','The value is right but the sign flipped — usually when a term moves across the equals sign, or when a factor like (x − 5) = 0 is solved as x = −5.'],
-    'forgot-step':['Forgot a step','The work stopped one step early: an intermediate value was chosen instead of finishing the last operation.'],
-    'setup-error':['Setup error','The equation or relationship was set up incorrectly, so even clean algebra lands on this value. Re-read what each variable stands for.'],
-    'swapped-variables':['Swapped variables','This is the other quantity in the problem — the right computation, answering for the wrong variable. Underline what the question asks for.'],
-    'misread':['Misread','This answers a slightly different question than the one asked (for example, the smaller root instead of the larger, or a related value instead of the requested one).'],
-    'concept-gap':['Concept gap','This comes from applying the wrong rule or model — worth reviewing the underlying concept, not just this question.'],
-    'arithmetic-slip':['Arithmetic slip','The approach was likely right; a computation along the way went wrong. A quick estimate or re-check catches these.']
+    'sign-error':['Sign error','The number is right, but the sign is flipped.'],
+    'forgot-step':['Stopped a step early','This is a value from the middle of the work.'],
+    'setup-error':['Setup error','The equation was set up incorrectly.'],
+    'swapped-variables':['Swapped variables','This is the other quantity in the problem.'],
+    'misread':['Misread','This answers a slightly different question.'],
+    'concept-gap':['Concept gap','This comes from using the wrong rule.'],
+    'arithmetic-slip':['Arithmetic slip','A calculation along the way went wrong.']
   };
 
   var session = null;   // {seed, startedAt, questions[], answers[]}
@@ -165,8 +166,8 @@
     $('calc-timer').classList.toggle('over', sec > q.time_budget_sec);
     t.classList.toggle('over', sec > q.time_budget_sec);
     $('q-budget').textContent = sec > q.time_budget_sec
-      ? 'Over the ' + fmtTime(q.time_budget_sec) + ' budget — keep going, or guess and move on'
-      : 'Suggested budget ' + fmtTime(q.time_budget_sec);
+      ? 'Past ' + fmtTime(q.time_budget_sec)
+      : 'Aim for ' + fmtTime(q.time_budget_sec);
     $('q-total-time').textContent = 'Total ' + fmtTime(totalElapsedSec());
   }
   function renderQuestion(){
@@ -192,7 +193,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('#q-methods .method'), function(b){
       b.setAttribute('aria-pressed','false');
     });
-    $('btn-next').textContent = idx === 19 ? 'Finish diagnostic ✓' : 'Next question →';
+    $('btn-next').textContent = idx === 19 ? 'Finish' : 'Next';
     updateNext();
     window.scrollTo(0,0);
     tick();
@@ -214,10 +215,8 @@
   function updateNext(){
     var ready = chosen !== null && method !== null;
     $('btn-next').disabled = !ready;
-    $('next-hint').textContent = ready
-      ? 'Locked in when you move on — no going back.'
-      : (chosen === null && method === null ? 'Pick an answer and a method to continue.'
-        : chosen === null ? 'Pick an answer to continue.' : 'Tag your method to continue.');
+    $('next-hint').textContent = ready ? 'You can\u2019t come back to this question.'
+      : chosen !== null ? 'Pick how you solved it.' : method !== null ? 'Pick an answer.' : 'Pick an answer and how you solved it.';
   }
   function nextQuestion(){
     if (chosen === null || method === null || paused) return;
@@ -272,12 +271,26 @@
     clearInterval(timerId);
     session.finishedAt = new Date().toISOString();
     session.diagnosis = buildDiagnosis(session.answers);
-    Store.set({ diag: { date: UI.iso(new Date()), correct: session.answers.filter(function(x){ return x.correct; }).length, total: session.answers.length } });
+    var focus = mostMissed(), diag = { date: UI.iso(new Date()), correct: rightCount(), total: session.answers.length };
+    if (focus) diag.focus = { id: BANK_IDS[focus.domain], missed: focus.missed_questions.length, total: focus.sample_size };
+    /* diagLast keeps the whole session, so the results are still here after practicing. */
+    Store.set({ diag: diag, diagLast: session });
+    showResults();
+    if (focus) UI.ask('Practice ' + focus.name + ' next?', 'You missed ' + focus.missed_questions.length + ' of ' + focus.sample_size + ' questions there.', 'Start practicing', 'See my results', function(){ location.href = bankLink(focus.domain); });
+  }
+  function rightCount(){ return session.answers.filter(function(x){ return x.correct; }).length; }
+  function bankLink(domain){ return 'bank.html?domain=' + BANK_IDS[domain]; }
+  /* The domain with the most misses. A tie goes to the one with the larger share
+     missed. null when every answer was right. */
+  function mostMissed(){
+    return session.diagnosis.domains.filter(function(d){ return d.missed_questions.length; }).sort(function(p, q){
+      return q.missed_questions.length - p.missed_questions.length || p.correct/p.sample_size - q.correct/q.sample_size;
+    })[0] || null;
+  }
+  function showResults(){
+    reviewFilter = rightCount() < session.answers.length ? 'missed' : 'all';
     renderResults();
     show('screen-results');
-  }
-  function statCard(value, label){
-    return '<div class="stat"><b>' + esc(value) + '</b><span>' + esc(label) + '</span></div>';
   }
   /* ---------- Step 3 diagnosis ----------
      Mistake taxonomy (spec v4): concept gap, setup error, slip, misread,
@@ -288,17 +301,17 @@
      4 questions; ranking is by question-points lost in this session, never
      a predicted SAT score. */
   var TAXONOMY = [
-    ['concept-gap', 'Concept gap', 'The underlying rule or model was missing or wrong.',
+    ['concept-gap', 'Concept gap', 'The rule or formula needs a review.',
       'Relearn the rule with worked examples first, then drill it at tier 2 before tier 3. Guessing here means the setup never appeared — study what the question type is asking for.'],
-    ['setup-error', 'Setup error', 'The equation or relationship was built wrong, or solved for the other quantity.',
+    ['setup-error', 'Setup error', 'The equation was wrong, or solved for the wrong quantity.',
       'Write what each variable stands for and underline the quantity asked for before solving. Setup first, computation second.'],
-    ['slip', 'Slip (sign / arithmetic / dropped step)', 'The approach was likely right; execution dropped a sign, a step, or a computation.',
+    ['slip', 'Small slip', 'A sign, step or calculation went wrong.',
       'Add a 10-second check: estimate the size and sign of the answer before choosing, and re-read the final step. These are the cheapest points to recover.'],
-    ['misread', 'Misread', 'A related value was answered instead of the one asked for.',
+    ['misread', 'Misread', 'Answered something other than what was asked.',
       'Circle the exact quantity asked for (larger/smaller, x-intercept vs y-intercept, time vs value) before touching the choices.'],
-    ['wrong-strategy', 'Wrong strategy', 'The method used was neither the fastest path nor the named alternative, and it cost time.',
+    ['wrong-strategy', 'Slow method', 'A faster method was available.',
       'Practice the decision, not just the math: for each question type, name the fastest method (Desmos, algebra, pattern, plug-in) before starting. The review shows the fastest path per question.'],
-    ['time-pressure', 'Time pressure', 'The question ran far over budget, or ended in a guess after running long.',
+    ['time-pressure', 'Ran out of time', 'The question took much longer than it should.',
       'Enforce a budget rule: at about 1.5x the suggested budget with no clear path, guess, tag it, and move on. Protect the questions you can actually finish.']
   ];
   var DISTRACTOR_TO_CATEGORY = {
@@ -518,176 +531,58 @@
       ]
     };
   }
-  function renderDiagnosis(){
-    var diag = session.diagnosis;
-    $('fix-heading').textContent = diag.misses ? 'Fix these 3 first' : 'No leaks found — protect these';
-    $('fix-list').innerHTML = diag.fix_first.map(function(f){
-      return '<div class="fix-item"><div class="fix-rank">' + f.rank + '</div><div class="fix-body">' +
-        '<div class="fix-top"><b>' + esc(f.title) + '</b>' +
-        (f.points_lost ? '<span class="fix-points">≈ ' + f.points_lost + ' question-point' +
-          (f.points_lost === 1 ? '' : 's') + (f.kind === 'pacing' ? ' at risk' : ' lost') + '</span>' : '') +
-        '</div><p>' + esc(f.evidence) +
-        (f.covered_elsewhere ? ' Ranked on the ' + f.questions.length +
-          ' not already covered by a fix above (' + qRefs(f.questions) + '); the other ' +
-          f.covered_elsewhere + ' are counted there.' : '') + '</p>' +
-        '<p class="action"><b>Next:</b> ' + esc(f.action) + '</p></div></div>';
-    }).join('');
-    if (!diag.misses) {
-      $('diagnosis-breakdown').innerHTML =
-        '<p style="margin:0">No misses to classify. The remaining risks are pacing and unstable ' +
-        'points (guessed or far over budget), covered in the list above and flagged in the review.</p>';
-    } else {
-      $('diagnosis-breakdown').innerHTML = diag.categories.map(function(cat){
-        var pct = diag.misses ? Math.round(cat.count / diag.misses * 100) : 0;
-        return '<div class="diag-row"><div class="diag-top"><b>' + esc(cat.label) + '</b>' +
-          '<span class="dr-score">' + cat.count + ' of ' + diag.misses + ' misses · ' + pct + '%</span></div>' +
-          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-          '<div class="diag-meta">' + esc(cat.description) +
-          (cat.questions.length ? ' Questions: ' + qRefs(cat.questions) + '.' : ' None this session.') +
-          '</div></div>';
-      }).join('');
-    }
-    var fl = diag.flags;
-    $('diagnosis-flags').textContent =
-      'Contributing flags (can overlap the primary categories): wrong-strategy on ' +
-      fl.wrong_strategy_on_misses + ' miss' + (fl.wrong_strategy_on_misses === 1 ? '' : 'es') +
-      ' and ' + fl.wrong_strategy_on_correct + ' correct answer' + (fl.wrong_strategy_on_correct === 1 ? '' : 's') +
-      '; over budget on ' + fl.over_budget + ' of 20; guessed on ' + fl.guessed +
-      ' (' + fl.guessed_correct + ' guessed correctly).';
+  function countRow(name, right, pct, extra){
+    return '<div class="count-row"><div class="cr-top"><b>' + esc(name) + '</b><span class="cr-score">' + right + '</span></div>' +
+      (pct === null ? '' : '<div class="bar"><i style="width:' + pct + '%"></i></div>') + (extra || '') + '</div>';
   }
-
   function renderResults(){
-    var a = session.answers;
-    var correct = a.filter(function(x){ return x.correct; }).length;
+    var a = session.answers, diag = session.diagnosis;
     var totalTime = a.reduce(function(s,x){ return s + x.time_sec; }, 0);
-    var overBudget = a.filter(function(x){ return x.time_sec > x.time_budget_sec; }).length;
-    var slowest = a.reduce(function(m,x){ return x.time_sec > m.time_sec ? x : m; }, a[0]);
+    $('results-title').textContent = rightCount() + ' of ' + a.length + ' correct';
+    $('results-sub').textContent = fmtTime(totalTime) + ' total, ' + fmtTime(totalTime / a.length) + ' per question';
 
-    var tier3Count = a.filter(function(x){ return x.tier === 3; }).length;
-    $('summary-grid').innerHTML =
-      statCard(correct + ' / 20', 'correct (' + Math.round(correct/20*100) + '%)') +
-      statCard(fmtTime(totalTime), 'total time') +
-      statCard(fmtTime(totalTime/20), 'average per question') +
-      statCard(tier3Count + ' of 20', 'at tier 3 (hardest) · ' + overBudget + ' over budget · slowest Q' + (slowest.question_index+1) + ' at ' + fmtTime(slowest.time_sec));
-
-    renderDiagnosis();
-
-    /* Domains, in fixed order, raw counts with sample sizes and tier reached. */
-    $('domain-results').innerHTML = session.diagnosis.domains.map(function(d){
-      var small = d.sample_size < 4
-        ? '<div class="small-sample">Small sample (' + d.sample_size + ' questions) — raw count only. Not enough data to label this domain weak or strong yet; drills add the evidence.</div>'
-        : '';
-      return '<div class="domain-result"><div class="dr-top"><b>' + esc(d.name) + '</b>' +
-        '<span class="dr-score">' + d.correct + '/' + d.sample_size + ' correct · ' + d.percent + '%</span></div>' +
-        '<div class="bar"><i style="width:' + d.percent + '%"></i></div>' +
-        '<div class="dr-meta">' +
-        (d.label ? '<span class="domain-label">' + esc(d.label) + '.</span> ' : '') +
-        'Tier reached: <b>' + d.tier_reached + '</b> (path ' +
-        d.tier_path.map(function(t){ return 'T' + t; }).join(' → ') +
-        '; ended ready for tier ' + d.final_tier + ') · average ' + fmtTime(d.avg_time_sec) +
-        ' per question · sample size ' + d.sample_size + '</div>' + small + '</div>';
+    $('domain-results').innerHTML = diag.domains.map(function(d){
+      return countRow(d.name, d.correct + ' of ' + d.sample_size, d.percent,
+        d.missed_questions.length ? '<a href="' + bankLink(d.domain) + '">Practice ' + esc(d.name) + '</a>' : '');
     }).join('');
 
-    /* Methods */
-    var methods = ['Desmos','Algebra','Plug-in','Pattern','Guessed'];
-    var mRows = methods.map(function(m){
-      var rows = a.filter(function(x){ return x.method === m; });
-      if (!rows.length) return '<tr><td>' + m + '</td><td class="num">0</td><td class="num">—</td><td class="num">—</td></tr>';
-      var c = rows.filter(function(x){ return x.correct; }).length;
-      var avg = rows.reduce(function(s,x){ return s + x.time_sec; }, 0) / rows.length;
-      return '<tr><td>' + m + '</td><td class="num">' + rows.length + '</td><td class="num">' +
-        c + '/' + rows.length + '</td><td class="num">' + fmtTime(avg) + '</td></tr>';
-    }).join('');
-    $('method-results').innerHTML =
-      '<table><thead><tr><th>Method</th><th class="num">Used</th><th class="num">Correct</th><th class="num">Avg time</th></tr></thead><tbody>' +
-      mRows + '</tbody></table>';
+    $('section-mistakes').hidden = !diag.misses;
+    $('diagnosis-breakdown').innerHTML = diag.categories.filter(function(c){ return c.count; })
+      .sort(function(p, q){ return q.count - p.count; })
+      .map(function(c){ return countRow(c.label, c.count, null, '<p>' + esc(c.description) + '</p>'); }).join('');
 
-    /* Difficulty tiers */
-    var tierRows = [1,2,3].map(function(tier){
-      var rows = a.filter(function(x){ return x.tier === tier; });
-      if (!rows.length) return '<tr><td>Tier ' + tier + '</td><td class="num">0</td><td class="num">—</td><td class="num">—</td></tr>';
-      var c = rows.filter(function(x){ return x.correct; }).length;
-      var avg = rows.reduce(function(s,x){ return s + x.time_sec; }, 0) / rows.length;
-      return '<tr><td>Tier ' + tier + (tier === 3 ? ' (hardest)' : tier === 1 ? ' (core)' : '') + '</td><td class="num">' +
-        rows.length + '</td><td class="num">' + c + '/' + rows.length + '</td><td class="num">' + fmtTime(avg) + '</td></tr>';
-    }).join('');
-    $('tier-results').innerHTML =
-      '<table><thead><tr><th>Difficulty tier</th><th class="num">Questions</th><th class="num">Correct</th><th class="num">Avg time</th></tr></thead><tbody>' +
-      tierRows + '</tbody></table>';
+    $('method-results').innerHTML = '<table><thead><tr><th>Method</th><th class="num">Correct</th><th class="num">Average time</th></tr></thead><tbody>' +
+      ['Desmos','Algebra','Plug-in','Pattern','Guessed'].map(function(m){
+        var rows = a.filter(function(x){ return x.method === m; });
+        return rows.length ? '<tr><td>' + m + '</td><td class="num">' + rows.filter(function(x){ return x.correct; }).length + ' of ' + rows.length + '</td><td class="num">' +
+          fmtTime(rows.reduce(function(s,x){ return s + x.time_sec; }, 0) / rows.length) + '</td></tr>' : '';
+      }).join('') + '</tbody></table>';
 
-    /* Mistakes among misses */
-    var misses = a.filter(function(x){ return !x.correct; });
-    if (!misses.length) {
-      $('mistake-results').innerHTML = '<p style="margin:0">No misses — nothing to classify. The interesting question becomes pacing: check the over-budget count above.</p>';
-    } else {
-      var counts = {};
-      misses.forEach(function(x){ counts[x.distractor_mistake] = (counts[x.distractor_mistake]||0) + 1; });
-      var rows = Object.keys(counts).sort(function(p,q){ return counts[q]-counts[p]; }).map(function(k){
-        var label = (MISTAKES[k] || [k])[0];
-        return '<tr><td>' + esc(label) + '</td><td class="num">' + counts[k] + ' of ' + misses.length + ' misses</td></tr>';
-      }).join('');
-      $('mistake-results').innerHTML =
-        '<table><thead><tr><th>Named mistake behind the chosen distractor</th><th class="num">Count</th></tr></thead><tbody>' +
-        rows + '</tbody></table>';
-    }
-
-    $('filter-missed').textContent = 'Missed only (' + misses.length + ')';
+    $('filter-missed').hidden = !diag.misses;
+    $('filter-missed').textContent = 'Missed (' + diag.misses + ')';
     renderReview();
   }
   function renderReview(){
-    var list = session.answers.filter(function(x){
-      return reviewFilter === 'all' || !x.correct;
-    });
-    if (!list.length) {
-      $('review-list').innerHTML = '<p style="color:var(--muted)">Nothing here — no missed questions in this session.</p>';
-      return;
-    }
-    $('review-list').innerHTML = list.map(function(x){
-      var q = session.questions[x.question_index];
-      var d = session.diagnosis.per_answer[x.question_index];
-      var catLabel = '';
-      TAXONOMY.forEach(function(t){ if (t[0] === d.primary_category) catLabel = t[1]; });
-      var mistake = x.correct ? '' :
-        '<div class="mistake-box"><b>Why that choice tempted: ' +
-        esc((MISTAKES[x.distractor_mistake] || [x.distractor_mistake,''])[0]) + '.</b> ' +
-        esc((MISTAKES[x.distractor_mistake] || ['',''])[1]) +
-        '<br><b>Diagnosis: ' + esc(catLabel) + '.</b> ' + esc(d.rule) +
-        ' Basis — ' + esc(d.basis.join('; ')) + '.' +
-        (d.flags.length ? ' Flags: ' + esc(d.flags.join(', ')) + '.' : '') + '</div>';
-      var risk = (x.correct && (x.method === 'Guessed' || d.time_ratio > 1.5 || d.flags.indexOf('wrong-strategy') >= 0))
-        ? '<div class="risk-box"><b>Point at risk.</b> ' +
-          (x.method === 'Guessed' ? 'Guessed correctly — not yet a reliable point. '
-            : d.flags.indexOf('wrong-strategy') >= 0
-              ? 'Correct, but neither the fastest method nor the named alternative, and over budget. '
-              : 'Correct, but far over the time budget. ') +
-          'Basis — ' + esc(d.basis.join('; ')) + '.</div>'
-        : '';
-      var exprs = (q.desmos_expressions && q.desmos_expressions.length)
-        ? '<div class="ri-block"><b class="label">Desmos expressions — copy, then paste into the calculator</b>' +
-          '<div class="desmos-exprs">' + q.desmos_expressions.map(function(e){
-            return '<span class="expr"><code>' + esc(e) + '</code>' +
-              '<button class="copy-btn" data-copy="' + esc(e) + '">Copy</button></span>';
-          }).join('') +
-          '<a class="btn" style="min-height:40px;padding:6px 14px" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos ↗</a></div></div>'
-        : '';
-      return '<article class="review-item">' +
-        '<div class="ri-top"><span class="ri-tags">Q' + (x.question_index+1) + ' · ' +
-          esc(DOMAIN_NAMES[x.domain]) + ' · ' + esc(SKILL_NAMES[x.skill] || x.skill) + ' · tier ' + x.tier +
-          ' · ' + fmtTime(x.time_sec) + ' (budget ' + fmtTime(x.time_budget_sec) + ') · method: ' + esc(x.method) + '</span>' +
-        '<span class="verdict ' + (x.correct ? 'ok' : 'miss') + '">' + (x.correct ? 'Correct' : 'Missed') + '</span></div>' +
+    ['all','missed'].forEach(function(f){ $('filter-' + f).setAttribute('aria-pressed', String(reviewFilter === f)); });
+    $('review-list').innerHTML = session.answers.filter(function(x){ return reviewFilter === 'all' || !x.correct; }).map(function(x){
+      var q = session.questions[x.question_index], m = MISTAKES[x.distractor_mistake];
+      var exprs = (q.desmos_expressions || []).map(function(e){
+        return '<span class="expr"><code>' + esc(e) + '</code><button class="copy-btn" data-copy="' + esc(e) + '">Copy</button></span>';
+      }).join('');
+      return '<details class="review-item"><summary><b>' + (x.question_index+1) + '</b><span class="ri-skill">' + esc(SKILL_NAMES[x.skill] || x.skill) + '</span>' +
+          '<span class="ri-time">' + fmtTime(x.time_sec) + '</span><span class="verdict ' + (x.correct ? 'ok' : 'miss') + '">' + (x.correct ? 'Correct' : 'Missed') + '</span></summary>' +
         '<p class="ri-q">' + math(x.question) + '</p>' +
         '<div class="ri-answers">' +
-          '<div class="ri-answer ' + (x.correct ? 'right' : 'wrong') + '"><span>Your answer · ' + 'ABCD'[x.chosen_index] + '</span><b>' + math(x.chosen_value) + '</b></div>' +
-          '<div class="ri-answer right"><span>Correct answer · ' + 'ABCD'[x.correct_index] + '</span><b>' + math(x.correct_value) + '</b></div>' +
-        '</div>' + mistake + risk +
-        '<div class="ri-block"><b class="label">Explanation</b>' + math(q.explanation) + '</div>' +
-        '<div class="ri-block"><b class="label">Fastest strategy: ' + esc(STRATEGY_NAMES[x.best_strategy] || x.best_strategy) + '</b>' + math(q.strategy_note) + '</div>' +
-        (q.alt_strategy ? '<div class="ri-block"><b class="label">Alternative: ' + esc(STRATEGY_NAMES[q.alt_strategy] || q.alt_strategy) + '</b>' + math(q.alt_note || '') + '</div>' : '') +
-        exprs +
-      '</article>';
+          (x.correct ? '' : '<div class="ri-answer wrong"><span>Your answer</span><b>' + 'ABCD'[x.chosen_index] + '. ' + math(x.chosen_value) + '</b>' + (m ? '<p>' + esc(m[0]) + '. ' + esc(m[1]) + '</p>' : '') + '</div>') +
+          '<div class="ri-answer right"><span>Correct answer</span><b>' + 'ABCD'[x.correct_index] + '. ' + math(x.correct_value) + '</b></div>' +
+        '</div>' +
+        '<h3>How to solve it</h3><p>' + math(q.explanation) + '</p>' +
+        '<h3>Fastest way: ' + esc(STRATEGY_NAMES[x.best_strategy] || x.best_strategy) + '</h3><p>' + math(q.strategy_note) + '</p>' +
+        (exprs ? '<div class="desmos-exprs">' + exprs + '</div>' : '') +
+      '</details>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function(b){
-      b.addEventListener('click', function(){ copyText(b.dataset.copy, 'Expression copied'); });
+      b.addEventListener('click', function(){ copyText(b.dataset.copy, 'Copied'); });
     });
   }
   function sessionJSON(){
@@ -748,19 +643,8 @@
     $('pause-overlay').classList.add('hidden');
     tick();
   });
-  $('filter-all').addEventListener('click', function(){
-    reviewFilter = 'all';
-    $('filter-all').setAttribute('aria-pressed','true');
-    $('filter-missed').setAttribute('aria-pressed','false');
-    renderReview();
-  });
-  $('filter-missed').addEventListener('click', function(){
-    reviewFilter = 'missed';
-    $('filter-all').setAttribute('aria-pressed','false');
-    $('filter-missed').setAttribute('aria-pressed','true');
-    renderReview();
-  });
-  $('btn-copy-json').addEventListener('click', function(){ copyText(sessionJSON(), 'Session JSON copied'); });
+  $('filter-all').addEventListener('click', function(){ reviewFilter = 'all'; renderReview(); });
+  $('filter-missed').addEventListener('click', function(){ reviewFilter = 'missed'; renderReview(); });
   $('btn-download-json').addEventListener('click', function(){
     var blob = new Blob([sessionJSON()], {type:'application/json'});
     var url = URL.createObjectURL(blob);
@@ -768,9 +652,14 @@
     a.href = url; a.download = 'sat-math-diagnostic-' + session.seed + '.json';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-    toast('JSON downloaded');
+    toast('Downloaded');
   });
   $('btn-restart').addEventListener('click', startDiagnostic);
+  var lastRun = Store.get().diagLast;
+  if (lastRun && lastRun.diagnosis) {
+    $('btn-last').hidden = false;
+    $('btn-last').addEventListener('click', function(){ session = lastRun; showResults(); });
+  }
   document.addEventListener('keydown', function(e){
     var t = e.target;
     if (t && (t.closest && t.closest('#calc-panel, #split-divider') ||

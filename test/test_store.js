@@ -20,6 +20,10 @@ let d = plain(browser(jar, {}).get());   // localStorage gone
 assert.deepStrictEqual([d.setup, d.goal, d.satDate, d.diag], [1, 720, '2027-03-06', { date: '2026-12-26', correct: 14, total: 20 }]);
 assert.deepStrictEqual(d.scores.map(s => [s.name, s.score, s.raw]), [['Bluebook é; "4", 数学', 640, undefined], ['Practice Test 2', 680, 33]]);
 
+/* the diagnostic's most missed domain survives in the cookie too */
+{ const j = {}, g = { date: '2026-12-27', correct: 15, total: 20, focus: { id: 'adv', missed: 3, total: 7 } }, T = browser(j, {}); T.set({ setup: 1, goal: 700, satDate: '', diag: g, diagLast: { big: 'x'.repeat(9000) } });
+  assert(j.v.length < 400, 'the full session stays out of the cookie'); assert.deepStrictEqual(plain(browser(j, {}).get().diag), g); }
+
 let jar2 = {}; browser(jar2, disk); assert.strictEqual(jar2.v, jar.v, 'cookie rebuilt from localStorage');
 S = browser(jar, disk); S.removeScore(S.get().scores[0].id); assert.strictEqual(browser(jar, {}).get().scores.length, 1, 'a removed score stays removed');
 assert.strictEqual(browser(jar, disk).get().answers.q1.ok, true);

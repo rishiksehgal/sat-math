@@ -9,7 +9,7 @@ No account and no server of our own: scores and answers are saved in the student
 | `tests.html` | 4 full practice tests: 2 modules, 22 questions and 35 minutes each. Module 2 adapts to Module 1. No two tests share a question type |
 | `bank.html` | 645 questions, never listed: pick a difficulty and domain (or skill, progress, answer type) and start a shuffled set, continuous by default |
 | `session.html` | The question screen for tests and bank sets: Desmos split screen, solutions, time spent on each question (bottom right) and, in tests, time left (top) |
-| `diagnostic.html` | The original 20-question adaptive diagnostic |
+| `diagnostic.html` | 20 adaptive questions. Afterwards it suggests question bank practice in the domain missed most (nothing if all 20 are right) |
 
 ## Try it
 

@@ -76,7 +76,8 @@
     var weak = Object.keys(by).filter(function (k) { return by[k].n >= 4 && by[k].ok / by[k].n < .8; }).sort(function (a, b) { return by[a].ok / by[a].n - by[b].ok / by[b].n; }).slice(0, 3);
     weak.forEach(function (k) { out.push(['bank.html?skill=' + k, Bank.SKILLS[k].name, by[k].ok + ' of ' + by[k].n + ' correct so far']); });
     if (!weak.length) out.push(['bank.html?level=2', 'Practice medium questions', 'Answer at least 4 in a skill and your weak spots show up here']);
-    var g = d.diag;
+    var g = d.diag, f = g && g.focus, D = f && Bank.DOMAINS.find(function (x) { return x.id === f.id; });
+    if (D) out.unshift(['bank.html?domain=' + D.id, 'Practice ' + D.name, 'You missed ' + f.missed + ' of ' + f.total + ' in the diagnostic']);
     if (g) out.push(['diagnostic.html', 'Retake the diagnostic', 'Last time: ' + g.correct + ' of ' + g.total + ' correct on ' + UI.fmtDay(g.date)]);
     else if (!weak.length) out.push(['diagnostic.html', 'Take the diagnostic', '20 adaptive questions, about 30 minutes']);
     var wrong = Object.keys(d.answers).filter(function (id) { return !d.answers[id].ok; }).length;

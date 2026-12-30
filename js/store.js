@@ -5,7 +5,8 @@
      4 KB): the answers to each question, marked questions and work in progress.
    If one of the two is missing, the profile is restored from the other.
    Shape: { setup, goal, satDate ('' = not picked yet), scores:[{id,name,date,score,...}],
-            diag:{date,correct,total}, answers:{questionId:{ok,at,secs}},
+            diag:{date,correct,total,focus:{id,missed,total}} (focus = most missed domain, if any),
+            diagLast (the last diagnostic in full), answers:{questionId:{ok,at,secs}},
             marked:{questionId:1}, bankSize, active } */
 (function () {
   'use strict';
@@ -18,15 +19,21 @@
   function toCookie(d) {
     var rows = d.scores.map(function (s) { return [s.id, s.name, s.date, s.score].concat(s.test ? [s.test, s.set || 0, s.route, s.m1, s.m2] : []); }).reverse(), g = d.diag, out;
     /* If a cookie ever fills up, the oldest scores stay in localStorage only. */
-    do { out = pack({ v: 1, g: d.goal, d: d.satDate || '', s: rows, x: g ? [g.date, g.correct, g.total] : 0 }); } while (out.length > ROOM && rows.pop());
+    do { out = pack({ v: 1, g: d.goal, d: d.satDate || '', s: rows, x: g ? [g.date, g.correct, g.total].concat(g.focus ? [g.focus.id, g.focus.missed, g.focus.total] : []) : 0 }); } while (out.length > ROOM && rows.pop());
     return out;
+  }
+  function diagFrom(x) {
+    if (!x || !isDay(x[0]) || !num(x[1]) || !num(x[2])) return undefined;
+    var g = { date: x[0], correct: x[1], total: x[2] };
+    if (num(x[4]) && num(x[5])) g.focus = { id: String(x[3]), missed: x[4], total: x[5] };
+    return g;
   }
   function fromCookie() {
     try {
       var m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE + '=([^;]+)')), c = m && unpack(m[1]);
       if (!c || c.v !== 1 || !num(c.g)) return null;
       return {
-        setup: 1, goal: c.g, satDate: isDay(c.d) ? c.d : '', diag: c.x && isDay(c.x[0]) && num(c.x[1]) && num(c.x[2]) ? { date: c.x[0], correct: c.x[1], total: c.x[2] } : undefined,
+        setup: 1, goal: c.g, satDate: isDay(c.d) ? c.d : '', diag: diagFrom(c.x),
         scores: c.s.filter(function (r) { return isDay(r[2]) && num(r[3]); }).reverse().map(function (r) {
           var s = { id: String(r[0]), name: String(r[1]), date: r[2], score: r[3] };
           if (num(r[4])) { s.test = r[4]; s.set = r[5]; s.route = r[6]; s.m1 = r[7]; s.m2 = r[8]; s.raw = r[7] + r[8]; }

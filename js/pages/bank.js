@@ -7,6 +7,8 @@
   var $ = function (id) { return document.getElementById(id); }, all = Bank.all().concat(extras()), GROUPS = ['skill', 'level', 'type', 'status'];
   var STATUS = [['new', 'Not answered'], ['wrong', 'Missed'], ['right', 'Correct'], ['marked', 'Marked for review']], TYPES = [['mc', 'Multiple choice'], ['spr', 'Typed answer']];
   var P = new URLSearchParams(location.search), F = {}; GROUPS.forEach(function (k) { F[k] = set(k); });
+  /* bank.html?domain=alg is short for every skill in that domain. */
+  Bank.DOMAINS.forEach(function (D) { if ((P.get('domain') || '').split(',').indexOf(D.id) >= 0) D.skills.forEach(function (s) { F.skill.add(s.id); }); });
   /* Questions met in continuous practice after the bank ran out, so misses can be redone. */
   function extras() {
     var d = Store.get(), known = {}; Bank.all().forEach(function (q) { known[q.id] = 1; });

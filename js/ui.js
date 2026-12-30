@@ -33,11 +33,11 @@
   }
   /* The SAT days still to come, for a <select>. `picked` may be '' (not picked yet). */
   function satDays() { var t = iso(new Date()); return SITE.satDates.filter(function (d) { return d.date >= t; }); }
-  function satOptions(picked, ask) {
+  function satOptions(picked) {
     var up = satDays(), opt = function (v, text) { return '<option value="' + v + '"' + (v === picked ? ' selected' : '') + '>' + text + '</option>'; };
     var group = function (label, list) { return list.length ? '<optgroup label="' + label + '">' + list.map(function (d) { return opt(d.date, fmtDay(d.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })); }).join('') + '</optgroup>' : ''; };
-    return (ask ? '<option value="">Choose a date</option>' : '') + group('Confirmed dates', up.filter(function (d) { return !d.tentative; })) + group('Expected dates', up.filter(function (d) { return d.tentative; })) +
-      '<option value="none"' + (picked === '' && !ask ? ' selected' : '') + '>I have not picked a date yet</option>';
+    return group('Confirmed dates', up.filter(function (d) { return !d.tentative; })) + group('Expected dates', up.filter(function (d) { return d.tentative; })) +
+      '<option value="none"' + (picked === '' ? ' selected' : '') + '>I have not picked a date yet</option>';
   }
   function satNote(v) {
     var d = SITE.satDates.find(function (x) { return x.date === v; }), t = iso(new Date());
